@@ -1,4 +1,6 @@
-# Utilities for peeking at file contents safely
+# src/datapeek/peek.py
+
+"""Utilities for peeking at file contents safely."""
 
 from pathlib import Path
 
@@ -8,7 +10,7 @@ def peek_file(
     lines: int = 5,
     encoding: str = "utf-8",
 ) -> list[str]:
-    # Return the first N lines from a file
+    """Return the first N lines from a file."""
 
     path = Path(file_path)
 

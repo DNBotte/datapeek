@@ -1,32 +1,45 @@
-# Utilities for peeking at file contents safely
+# tests/test_peek.py
 
 from pathlib import Path
 
+import pytest
 
-def peek_file(
-    file_path: str | Path,
-    lines: int = 5,
-    encoding: str = "utf-8",
-) -> list[str]:
-    # Return the first N lines from a file
+from datapeek.peek import peek_file
 
-    path = Path(file_path)
 
-    if not path.exists():
-        raise FileNotFoundError(f"File does not exist: {path}")
+def test_peek_file_returns_requested_lines(tmp_path: Path) -> None:
+    test_file = tmp_path / "sample.txt"
 
-    if not path.is_file():
-        raise ValueError(f"Path is not a file: {path}")
+    test_file.write_text(
+        "line1\nline2\nline3\nline4\n",
+        encoding="utf-8",
+    )
 
-    output = []
+    result = peek_file(test_file, lines=2)
 
-    with path.open("r", encoding=encoding) as file:
-        for _ in range(lines):
-            line = file.readline()
+    assert result == ["line1", "line2"]
 
-            if not line:
-                break
 
-            output.append(line.rstrip("\n"))
+def test_peek_file_returns_all_lines_if_file_is_short(tmp_path: Path) -> None:
+    test_file = tmp_path / "short.txt"
 
-    return output
+    test_file.write_text(
+        "only-one-line\n",
+        encoding="utf-8",
+    )
+
+    result = peek_file(test_file, lines=5)
+
+    assert result == ["only-one-line"]
+
+
+def test_peek_file_raises_for_missing_file(tmp_path: Path) -> None:
+    missing_file = tmp_path / "missing.txt"
+
+    with pytest.raises(FileNotFoundError):
+        peek_file(missing_file)
+
+
+def test_peek_file_raises_for_directory(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        peek_file(tmp_path)
