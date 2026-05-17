@@ -7,7 +7,7 @@ from datapeek.size import format_file_size, get_file_size_info
 
 
 def build_parser() -> argparse.ArgumentParser:
-    Build the datapeek CLI parser
+    # Build the datapeek CLI parser
 
     parser = argparse.ArgumentParser(
         prog="datapeek",
