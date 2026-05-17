@@ -1,10 +1,13 @@
+# cli.py
+# /datapeek/src/datapeek/cli.py
+
 # Command-line interface for datapeek 
 
 import argparse
 from pathlib import Path
 
 from datapeek.size import format_file_size, get_file_size_info
-
+from datapeek.peek import peek_file
 
 def build_parser() -> argparse.ArgumentParser:
     # Build the datapeek CLI parser
@@ -32,6 +35,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Warn when file size is at least this many MB. Default: 500.",
     )
 
+    # peek command
+    peek_parser = subparsers.add_parser(
+        "peek",
+        help="Display the first N lines of a file.",
+    )
+
+    peek_parser.add_argument(
+        "path",
+        type=Path,
+        help="Path to the file.",
+    )
+
+    peek_parser.add_argument(
+        "--lines",
+        type=int,
+        default=5,
+        help="Number of lines to display.",
+    )
+
     return parser
 
 
@@ -47,3 +69,9 @@ def main() -> None:
             pandas_warning_threshold_mb=args.pandas_warning_mb,
         )
         print(format_file_size(info))
+
+    elif args.command == "peek":
+        lines = peek_file(args.path, lines=args.lines)
+
+        for line in lines:
+            print(line)
