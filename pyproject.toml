@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datapeek"
+version = "0.1.0"
+description = "Safely inspect large data files before loading them into memory-heavy tools."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "dnbotte" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0"
+]
+
+[project.scripts]
+datapeek = "datapeek.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
