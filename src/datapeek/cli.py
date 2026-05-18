@@ -9,6 +9,7 @@ from pathlib import Path
 from datapeek.size import format_file_size, get_file_size_info
 from datapeek.peek import peek_file
 from datapeek.line_count import count_lines
+from datapeek.inspect_csv import inspect_csv
 
 def build_parser() -> argparse.ArgumentParser:
     # Build the datapeek CLI parser
@@ -67,6 +68,25 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to the file.",
     )
 
+    # inspect command
+    inspect_parser = subparsers.add_parser(
+        "inspect",
+        help="Inspect a data file based on file type.",
+    )
+
+    inspect_parser.add_argument(
+        "path",
+        type=Path,
+        help="Path to the file.",
+    )
+
+    inspect_parser.add_argument(
+        "--sample",
+        type=int,
+        default=5,
+        help="Number of sample rows or records.",
+    )
+
     return parser
 
 
@@ -93,3 +113,18 @@ def main() -> None:
         total_lines = count_lines(args.path)
 
         print(f"Total lines: {total_lines}")
+
+    elif args.command == "inspect":
+        result = inspect_csv(args.path, sample=args.sample)
+
+        print("Type: CSV")
+        print(f"Columns: {result.column_count}")
+        print("Header:")
+        print(",".join(result.header))
+        print()
+        print("Sample Rows:")
+
+        for row in result.sample_rows:
+            print(",".join(row))
+
+       # print(f"Total lines: {total_lines}")
