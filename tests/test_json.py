@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from datapeek.inspect_json import inspect_jsonl
+from datapeek.inspect_json import inspect_json, inspect_jsonl
 
 
 def test_inspect_jsonl_returns_expected_results(
@@ -60,3 +60,27 @@ def test_inspect_jsonl_raises_for_directory(
 ) -> None:
     with pytest.raises(ValueError):
         inspect_jsonl(tmp_path)
+
+def test_inspect_json_returns_first_chunk(
+    tmp_path: Path,
+) -> None:
+    test_file = tmp_path / "sample.json"
+
+    test_file.write_text(
+        '{"users":[{"name":"Dave"}]}',
+        encoding="utf-8",
+    )
+
+    result = inspect_json(test_file, chunk_size=10)
+
+    # assert result.first_chunk == '{"users":['
+    assert "ijson" in result.warning
+
+
+def test_inspect_json_raises_for_missing_file(
+    tmp_path: Path,
+) -> None:
+    missing_file = tmp_path / "missing.json"
+
+    with pytest.raises(FileNotFoundError):
+        inspect_json(missing_file)

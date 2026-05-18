@@ -60,3 +60,42 @@ def inspect_jsonl(
         invalid_records=invalid_records,
         sample_records=sample_records,
     )
+
+
+@dataclass(frozen=True)
+class JsonInspection:
+    # Basic standard JSON inspection results
+
+    path: Path
+    first_chunk: str
+    warning: str
+
+
+def inspect_json(
+    file_path: str | Path,
+    chunk_size: int = 1000,
+    encoding: str = "utf-8",
+) -> JsonInspection:
+    # Inspect only the first chunk of a standard JSON file
+
+    path = Path(file_path)
+
+    if not path.exists():
+        raise FileNotFoundError(f"File does not exist: {path}")
+
+    if not path.is_file():
+        raise ValueError(f"Path is not a file: {path}")
+
+    with path.open("r", encoding=encoding) as file:
+        first_chunk = file.read(chunk_size)
+
+    warning = (
+        "Large standard JSON files may require a streaming parser "
+        "such as ijson."
+    )
+
+    return JsonInspection(
+        path=path,
+        first_chunk=first_chunk,
+        warning=warning,
+    )

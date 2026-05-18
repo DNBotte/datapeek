@@ -11,7 +11,7 @@ from datapeek.peek import peek_file
 from datapeek.line_count import count_lines
 from datapeek.inspect_csv import inspect_csv
 from datapeek.filetypes import detect_file_type
-from datapeek.inspect_json import inspect_jsonl
+from datapeek.inspect_json import inspect_json, inspect_jsonl
 
 def build_parser() -> argparse.ArgumentParser:
     # Build the datapeek CLI parser
@@ -143,6 +143,16 @@ def main() -> None:
 
             for record in result.sample_records:
                 print(record)
+
+        elif file_type == "json":
+            result = inspect_json(args.path)
+
+            print("Type: JSON")
+            print("Warning:")
+            print(result.warning)
+            print()
+            print("First Chunk:")
+            print(result.first_chunk)
 
         else:
             print(f"Unsupported file type: {file_type}")
