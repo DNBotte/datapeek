@@ -8,6 +8,7 @@ from pathlib import Path
 
 from datapeek.size import format_file_size, get_file_size_info
 from datapeek.peek import peek_file
+from datapeek.line_count import count_lines
 
 def build_parser() -> argparse.ArgumentParser:
     # Build the datapeek CLI parser
@@ -54,6 +55,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="Number of lines to display.",
     )
 
+        # line-count command
+    line_count_parser = subparsers.add_parser(
+        "line-count",
+        help="Count lines without loading the full file.",
+    )
+
+    line_count_parser.add_argument(
+        "path",
+        type=Path,
+        help="Path to the file.",
+    )
+
     return parser
 
 
@@ -75,3 +88,8 @@ def main() -> None:
 
         for line in lines:
             print(line)
+
+    elif args.command == "line-count":
+        total_lines = count_lines(args.path)
+
+        print(f"Total lines: {total_lines}")
